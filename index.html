@@ -124,9 +124,9 @@ footer{color:var(--mute);font-size:13px;margin:26px 0 8px}
 .alq-t small{font-size:14px;font-weight:600;color:#bfe6d3}
 .alq-top{display:flex;align-items:center;gap:14px}
 .alq-photo{display:block;border-radius:14px;overflow:hidden;border:1.5px solid #e8c766;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.alq-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.alq-photo{display:grid}.alq-photo img{display:block;grid-area:1/1;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;opacity:0;transition:opacity 1.2s ease-in-out}.alq-photo img.on{opacity:1}
 @media (min-width:560px){.alq{flex-direction:row;align-items:center;gap:18px}.alq-top{flex:0 0 auto;flex-direction:column;align-items:flex-start;gap:8px}.alq-photo{flex:1;min-width:0}.alq-photo img{aspect-ratio:16/9}}
-@media (prefers-reduced-motion:reduce){.alq{transition:none}.alq::after,.alq-ic .star,.alq-ic .bk{animation:none}.alq::after{display:none}}
+@media (prefers-reduced-motion:reduce){.alq-photo img{transition:none}.alq{transition:none}.alq::after,.alq-ic .star,.alq-ic .bk{animation:none}.alq::after{display:none}}
 
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:8px}
 .fcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:112px;position:relative}
@@ -273,7 +273,7 @@ body.inst-on{overflow:hidden}
 .alq-logo b span{font-size:11px;letter-spacing:1.5px}
 .alq-logo b em{font-size:14px;font-style:italic;letter-spacing:.2px}
 .alq-photo{border-radius:10px}
-.alq-photo img{aspect-ratio:2/1;object-position:50% 60%}
+.alq-photo img{aspect-ratio:2/1;object-position:var(--op,50% 60%)}
 @media (min-width:560px){.alq{flex-direction:column;align-items:stretch;gap:6px}.alq-top{flex:none;flex-direction:initial}.alq-photo{flex:none}.alq-photo img{aspect-ratio:2/1}}
 
 /* ===== Form Login futuristik ===== */
@@ -473,7 +473,7 @@ form.tm input:focus,form.tm select:focus{outline:2px solid var(--cdue);outline-o
   <span class="alq-t"><span class="alq-ar" lang="ar" dir="rtl">القرآن الكريم</span><small>Terjemah+Audio+Jadwal Sholat</small></span>
   <span class="alq-logo" aria-hidden="true"><b><span>AL-</span><em>Qur'an</em></b></span>
   </span>
-  <span class="alq-photo"><img src="gambar/murrotal-nixs21.jpg" width="960" height="540" alt="Seorang muslimah mendengarkan murrotal Mishary Alafasy di HP dengan headset Nixs-21" loading="lazy" decoding="async"></span>
+  <span class="alq-photo" id="alqslide"><img class="on" src="gambar/murrotal-nixs21.jpg" width="960" height="540" alt="Seorang muslimah mendengarkan murrotal Mishary Alafasy di HP dengan headset Nixs-21" loading="lazy" decoding="async"><img src="gambar/murrotal-alkahfi.jpg" width="960" height="540" alt="Seorang muslimah berjilbab ungu mendengarkan Surat Al-Kahfi di HP dengan headset Nixs-21" style="--op:50% 35%" loading="lazy" decoding="async"><img src="gambar/murrotal-yasin.jpg" width="960" height="540" alt="Sepasang suami istri menunjukkan Surat Yasin murottal Mishary Alafasy di HP" style="--op:50% 30%" loading="lazy" decoding="async"></span>
 </a>
 </div>
 <section id="auth" hidden>
@@ -1156,5 +1156,6 @@ s.className="rip";s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.client
 b.appendChild(s);b.classList.remove("zap");a.classList.remove("pulse");void b.offsetWidth;b.classList.add("zap");a.classList.add("pulse");
 setTimeout(function(){s.remove();b.classList.remove("zap");a.classList.remove("pulse")},650)})})();
 </script>
+<script>(function(){var w=document.getElementById("alqslide");if(!w)return;var im=w.querySelectorAll("img");if(im.length<2)return;var i=0;setInterval(function(){im[i].classList.remove("on");i=(i+1)%im.length;im[i].classList.add("on")},30000)})();</script>
 </body>
 </html>
