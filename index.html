@@ -1169,6 +1169,20 @@ function ok(){return VAPID_PUBLIC.indexOf("ISI_")!==0&&"serviceWorker" in naviga
 function u8(s){var p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 var BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>';
 function paint(on,msg){var b=$("pushbtn");b.innerHTML='<span class="pn '+(on?"on":"off")+'">'+BELL+"<span>"+(on?"ON":"OFF")+"</span></span>";b.dataset.on=on?"1":"";b.setAttribute("aria-pressed",on?"true":"false");$("pushstat").textContent=msg||(on?"NOTIFIKASI":"Ketuk untuk mengaktifkan.")}
+function tunggu(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* Chrome kadang menolak subscribe ("Registration failed - push service error") kalau langsung dipasang lagi setelah unsubscribe. Jeda + coba ulang mengatasinya. */
+async function langgan(reg){
+  var err,jeda=[0,800,2000,4000];
+  for(var i=0;i<jeda.length;i++){
+    if(jeda[i])await tunggu(jeda[i]);
+    try{
+      var old=await reg.pushManager.getSubscription();
+      if(old){try{await old.unsubscribe()}catch(x){}await tunggu(300)}
+      return await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)})
+    }catch(e){err=e}
+  }
+  throw err
+}
 async function simpan(sub){var j=sub.toJSON(),r=await sb.rpc("simpan_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
 window.pushInit=async function(){
   var bar=$("pushbar");if(!bar)return;
@@ -1184,12 +1198,12 @@ $("pushbtn").addEventListener("click",async function(){
   if(busy)return;busy=true;var b=this;b.disabled=true;
   try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
     if(b.dataset.on){
-      if(sub){var ep=sub.endpoint;await sub.unsubscribe();try{await sb.rpc("hapus_push",{p_endpoint:ep})}catch(e){}}
+      if(sub){var ep=sub.endpoint;await sub.unsubscribe();try{await sb.rpc("hapus_push",{p_endpoint:ep})}catch(e){}await tunggu(800)}
       paint(false);notif("Notifikasi dimatikan","HP ini tidak akan menerima pengingat lagi.")
     }else{
       var p=await Notification.requestPermission();
       if(p!=="granted"){window.pushInit();return}
-      sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)});
+      sub=sub||await langgan(reg);
       await simpan(sub);paint(true);notif("Notifikasi aktif","Pengingat jatuh tempo akan muncul di HP ini.");
       try{reg.showNotification("Notifikasi aktif",{body:"Pengingat jatuh tempo akan muncul seperti ini.",icon:"logo/ikon-192.png"})}catch(e){}
     }
