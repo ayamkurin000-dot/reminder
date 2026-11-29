@@ -450,6 +450,7 @@ form.tm input:focus,form.tm select:focus{outline:2px solid var(--cdue);outline-o
 .flinkbar.tm{border-left-color:var(--cbd)}.flinkbar.tm code{color:var(--cink)}
 #fback.tm,[data-copyall].tm{background:var(--cbg);color:var(--cink);border-color:var(--cbd)}
 </style>
+<style>.pushbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}.pushbar .meta{flex:1 1 200px;min-width:0}.pushbar button:disabled{opacity:.5;cursor:wait}</style>
 </head>
 <body>
 <main>
@@ -500,6 +501,7 @@ form.tm input:focus,form.tm select:focus{outline:2px solid var(--cdue);outline-o
   <div class="pright"><span id="pgrup" class="pgrup" hidden></span><button type="button" id="avbtn" class="avbtn" aria-label="Ubah foto profil"><img id="avimg" alt="Foto profil" width="56" height="56"><span class="avedit" aria-hidden="true">✎</span></button></div>
 </div>
 <div class="psavebar" id="psavebar" hidden><button type="button" class="pri" id="psimpan" disabled>Simpan foto profil</button><span class="meta" id="pstat"></span></div>
+<div class="pushbar" id="pushbar" hidden><button type="button" id="pushbtn">🔔 Aktifkan notifikasi</button><span class="meta" id="pushstat" role="status"></span></div>
 <section class="hero" aria-live="polite">
   <h1 id="today"></h1>
   <div id="alerts"></div>
@@ -658,7 +660,7 @@ function prefillEm(){if(EMDONE)return;EMDONE=true;var em=$("em");if(!em)return;i
   em.addEventListener("focus",function(){if(em.value===EMDEF)setTimeout(function(){try{em.setSelectionRange(0,0)}catch(e){}},0)})}
 function show(on){$("auth").hidden=on;$("pubwrap").hidden=on;$("app").hidden=!on;if(!on)prefillEm();
   /* Kartu Al-Qur'an (dan notifikasi pasang) selalu tepat di bawah jendela pengumuman, baik sebelum maupun sesudah login. */
-  var ex=$("extras"),ref=on?$("app").querySelector("section.hero"):$("pubwrap");if(ex&&ref)ref.insertAdjacentElement("afterend",ex)}
+  var ex=$("extras"),ref=on?$("app").querySelector("section.hero"):$("pubwrap");if(ex&&ref)ref.insertAdjacentElement("afterend",ex);if(on&&window.pushInit)setTimeout(window.pushInit,0)}
 async function loadRows(){
   var r=await sb.from("agenda").select("*");
   if(r.error){try{var c=localStorage.getItem("agenda-cache");if(c){items=norm(JSON.parse(c));render();setSync("Mode offline: menampilkan data terakhir yang tersimpan.");return}}catch(e){}fail(r.error);return}
@@ -1157,5 +1159,42 @@ b.appendChild(s);b.classList.remove("zap");a.classList.remove("pulse");void b.of
 setTimeout(function(){s.remove();b.classList.remove("zap");a.classList.remove("pulse")},650)})})();
 </script>
 <script>(function(){var w=document.getElementById("alqslide");if(!w)return;var im=w.querySelectorAll("img");if(im.length<2)return;var fx=["fade","swing","drop","roll","flip"],i=0,n=0,t;setInterval(function(){var o=im[i];i=(i+1)%im.length;var c=im[i];clearTimeout(t);for(var k=0;k<im.length;k++)if(im[k]!==o&&im[k]!==c)im[k].className="";w.setAttribute("data-fx",fx[n++%fx.length]);o.className="on out";c.className="on in";t=setTimeout(function(){o.className="";c.className="on"},1600)},30000)})();</script>
+<script>(function(){
+/* Notifikasi push. Isi VAPID_PUBLIC dengan kunci publik dari: npx web-push generate-vapid-keys (lihat PANDUAN-NOTIFIKASI.md). Selama masih ISI_..., tombol disembunyikan. */
+var VAPID_PUBLIC="ISI_VAPID_PUBLIC_KEY";
+var pIos=/iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var pStand=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+var busy=false;
+function ok(){return VAPID_PUBLIC.indexOf("ISI_")!==0&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function u8(s){var p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function paint(on,msg){var b=$("pushbtn");b.textContent=on?"🔕 Matikan notifikasi":"🔔 Aktifkan notifikasi";b.dataset.on=on?"1":"";$("pushstat").textContent=msg||(on?"Notifikasi aktif di HP ini.":"Dapatkan pengingat jatuh tempo langsung di HP ini.")}
+async function simpan(sub){var j=sub.toJSON(),r=await sb.rpc("simpan_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
+window.pushInit=async function(){
+  var bar=$("pushbar");if(!bar)return;
+  if(!ok()){bar.hidden=true;return}
+  bar.hidden=false;
+  if(pIos&&!pStand){$("pushbtn").hidden=true;$("pushstat").textContent="Di iPhone: pasang aplikasi ke Layar Utama dulu (Bagikan → Tambah ke Layar Utama), lalu buka dari sana untuk mengaktifkan notifikasi.";return}
+  $("pushbtn").hidden=false;
+  if(Notification.permission==="denied"){$("pushbtn").hidden=true;$("pushstat").textContent="Notifikasi diblokir di pengaturan browser. Izinkan dulu lewat pengaturan situs.";return}
+  try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub&&Notification.permission==="granted"){paint(true);try{await simpan(sub)}catch(e){}}else paint(false)}catch(e){paint(false)}
+};
+$("pushbtn").addEventListener("click",async function(){
+  if(busy)return;busy=true;var b=this;b.disabled=true;
+  try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(b.dataset.on){
+      if(sub){var ep=sub.endpoint;await sub.unsubscribe();try{await sb.rpc("hapus_push",{p_endpoint:ep})}catch(e){}}
+      paint(false);notif("Notifikasi dimatikan","HP ini tidak akan menerima pengingat lagi.")
+    }else{
+      var p=await Notification.requestPermission();
+      if(p!=="granted"){window.pushInit();return}
+      sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)});
+      await simpan(sub);paint(true);notif("Notifikasi aktif","Pengingat jatuh tempo akan muncul di HP ini.");
+      try{reg.showNotification("Notifikasi aktif",{body:"Pengingat jatuh tempo akan muncul seperti ini.",icon:"logo/ikon-192.png"})}catch(e){}
+    }
+  }catch(e){fail(e)}
+  finally{busy=false;b.disabled=false}
+});
+})();</script>
 </body>
 </html>
