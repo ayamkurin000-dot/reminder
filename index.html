@@ -1161,7 +1161,7 @@ setTimeout(function(){s.remove();b.classList.remove("zap");a.classList.remove("p
 <script>(function(){var w=document.getElementById("alqslide");if(!w)return;var im=w.querySelectorAll("img");if(im.length<2)return;var fx=["fade","swing","drop","roll","flip"],i=0,n=0,t;setInterval(function(){var o=im[i];i=(i+1)%im.length;var c=im[i];clearTimeout(t);for(var k=0;k<im.length;k++)if(im[k]!==o&&im[k]!==c)im[k].className="";w.setAttribute("data-fx",fx[n++%fx.length]);o.className="on out";c.className="on in";t=setTimeout(function(){o.className="";c.className="on"},1600)},30000)})();</script>
 <script>(function(){
 /* Notifikasi push. Isi VAPID_PUBLIC dengan kunci publik dari: npx web-push generate-vapid-keys (lihat PANDUAN-NOTIFIKASI.md). Selama masih ISI_..., tombol disembunyikan. */
-var VAPID_PUBLIC="ISI_VAPID_PUBLIC_KEY";
+var VAPID_PUBLIC="BGCHxnaoEWZTqxIHyVR94mJuh08TC0TjcEatAm8th99OXfffoZJoWNn-EzYpQpWeh39dnUe2G-RonpJ9eiQVaF4";
 var pIos=/iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var pStand=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches));
 var busy=false;
