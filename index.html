@@ -450,7 +450,7 @@ form.tm input:focus,form.tm select:focus{outline:2px solid var(--cdue);outline-o
 .flinkbar.tm{border-left-color:var(--cbd)}.flinkbar.tm code{color:var(--cink)}
 #fback.tm,[data-copyall].tm{background:var(--cbg);color:var(--cink);border-color:var(--cbd)}
 </style>
-<style>.pushbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}.pushbar .meta{flex:1 1 200px;min-width:0}.pushbar button:disabled{opacity:.5;cursor:wait}</style>
+<style>.pushbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}.pushbar .meta{flex:1 1 200px;min-width:0}.pushbar button:disabled{opacity:.5;cursor:wait}.pushbar .pn{display:inline-flex;align-items:center;gap:8px;font-weight:700}.pushbar .pn svg{width:22px;height:22px;flex:none}.pushbar .pn.off svg{fill:#9ca3af}.pushbar .pn.on svg{fill:#22c55e;filter:drop-shadow(0 0 3px #22c55e);animation:pnBlink 1.2s steps(1,end) infinite}@keyframes pnBlink{0%{fill:#22c55e;filter:drop-shadow(0 0 3px #22c55e)}50%{fill:#ef4444;filter:drop-shadow(0 0 3px #ef4444)}}@media (prefers-reduced-motion:reduce){.pushbar .pn.on svg{animation:none}}</style>
 </head>
 <body>
 <main>
@@ -501,7 +501,7 @@ form.tm input:focus,form.tm select:focus{outline:2px solid var(--cdue);outline-o
   <div class="pright"><span id="pgrup" class="pgrup" hidden></span><button type="button" id="avbtn" class="avbtn" aria-label="Ubah foto profil"><img id="avimg" alt="Foto profil" width="56" height="56"><span class="avedit" aria-hidden="true">✎</span></button></div>
 </div>
 <div class="psavebar" id="psavebar" hidden><button type="button" class="pri" id="psimpan" disabled>Simpan foto profil</button><span class="meta" id="pstat"></span></div>
-<div class="pushbar" id="pushbar" hidden><button type="button" id="pushbtn">🔔 Aktifkan notifikasi</button><span class="meta" id="pushstat" role="status"></span></div>
+<div class="pushbar" id="pushbar" hidden><button type="button" id="pushbtn" aria-pressed="false"><span class="pn off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span>Notifikasi OFF</span></span></button><span class="meta" id="pushstat" role="status"></span></div>
 <section class="hero" aria-live="polite">
   <h1 id="today"></h1>
   <div id="alerts"></div>
@@ -1167,7 +1167,8 @@ var pStand=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mod
 var busy=false;
 function ok(){return VAPID_PUBLIC.indexOf("ISI_")!==0&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
 function u8(s){var p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
-function paint(on,msg){var b=$("pushbtn");b.textContent=on?"🔕 Matikan notifikasi":"🔔 Aktifkan notifikasi";b.dataset.on=on?"1":"";$("pushstat").textContent=msg||(on?"Notifikasi aktif di HP ini.":"Dapatkan pengingat jatuh tempo langsung di HP ini.")}
+var BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>';
+function paint(on,msg){var b=$("pushbtn");b.innerHTML='<span class="pn '+(on?"on":"off")+'">'+BELL+"<span>"+(on?"Notifikasi ON":"Notifikasi OFF")+"</span></span>";b.dataset.on=on?"1":"";b.setAttribute("aria-pressed",on?"true":"false");$("pushstat").textContent=msg||(on?"Ketuk untuk mematikan.":"Ketuk untuk mengaktifkan.")}
 async function simpan(sub){var j=sub.toJSON(),r=await sb.rpc("simpan_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
 window.pushInit=async function(){
   var bar=$("pushbar");if(!bar)return;
