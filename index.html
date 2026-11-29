@@ -1181,6 +1181,16 @@ async function langgan(reg){
       return await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)})
     }catch(e){err=e}
   }
+  /* Cadangan terakhir: daftar ulang service worker lalu coba sekali lagi. */
+  try{
+    var rs=await navigator.serviceWorker.getRegistrations();
+    for(var k=0;k<rs.length;k++){try{await rs[k].unregister()}catch(x){}}
+    await tunggu(1000);
+    await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
+    var r2=await navigator.serviceWorker.ready;
+    await tunggu(500);
+    return await r2.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)})
+  }catch(e){err=e}
   throw err
 }
 async function simpan(sub){var j=sub.toJSON(),r=await sb.rpc("simpan_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error}
@@ -1207,7 +1217,7 @@ $("pushbtn").addEventListener("click",async function(){
       await simpan(sub);paint(true);notif("Notifikasi aktif","Pengingat jatuh tempo akan muncul di HP ini.");
       try{reg.showNotification("Notifikasi aktif",{body:"Pengingat jatuh tempo akan muncul seperti ini.",icon:"logo/ikon-192.png"})}catch(e){}
     }
-  }catch(e){fail(e)}
+  }catch(e){fail({message:"[v2] "+(e&&e.name?e.name+": ":"")+(e&&e.message?e.message:"periksa koneksi")})}
   finally{busy=false;b.disabled=false}
 });
 })();</script>
